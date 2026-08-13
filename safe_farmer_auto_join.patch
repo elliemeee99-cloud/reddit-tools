@@ -1,0 +1,28 @@
+--- a/safe_farmer.py
++++ b/safe_farmer.py
+@@ -817,6 +817,25 @@
+                         commented += 1
+                         self.total_comments_today += 1
+                         print(f"      OK 评论已发送 (id: {result})")
++
++                        # 评论成功后自动加入社区（订阅失败不影响后续评论验证流程）
++                        if sub.lower() not in self.joined_subs:
++                            try:
++                                self.api.subscribe(sub)
++                                self.joined_subs.add(sub.lower())
++                                print(f"      自动加入 r/{sub}")
++                                self._log("join", "auto_join", f"r/{sub}", subreddit=sub)
++                                try:
++                                    from account_store import AccountStore
++                                    AccountStore().update(
++                                        self.username,
++                                        {"joined_subs": list(self.joined_subs)},
++                                    )
++                                except Exception as e:
++                                    print(f"      [WARN] 持久化 joined_subs 失败: {e}")
++                            except Exception as e:
++                                print(f"      [WARN] 自动加入 r/{sub} 失败: {e}")
++
+                         comment_url = f"https://www.reddit.com/r/{sub}/comments/{pid}/_/{result}"
+                         post_url = f"https://www.reddit.com/r/{sub}/comments/{pid}/_/"
+                         self._log("comment", "comment", f"r/{sub} t3_{pid}: {comment_text[:40]}",

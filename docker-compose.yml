@@ -1,0 +1,21 @@
+services:
+  reddit-farm:
+    build: .
+    container_name: reddit-farm
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    volumes:
+      # 持久化账号数据、日志、审批记录
+      - reddit_farm_data:/root/.config/reddit_auto
+    environment:
+      # 鉴权（局域网用，留空则不启用）
+      - AUTH_USERNAME=${AUTH_USERNAME:-admin}
+      - AUTH_PASSWORD=${AUTH_PASSWORD:-}
+      - AUTH_DISABLED=${AUTH_DISABLED:-true}
+      # 监听地址
+      - HOST=0.0.0.0
+      - PORT=8081
+
+volumes:
+  reddit_farm_data:
